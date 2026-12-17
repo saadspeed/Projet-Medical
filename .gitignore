@@ -1,0 +1,23 @@
+# Secrets & environnement
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.streamlit/secrets.toml
+# Données médicales / caches / modèles volumineux
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+data/documents/*
+!data/documents/.gitkeep
+models/*
+!models/.gitkeep
+chroma_db/
+*.joblib
+*.pkl
+.DS_Store
