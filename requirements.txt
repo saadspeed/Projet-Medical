@@ -6,7 +6,6 @@ requests>=2.31,<3
 pandas>=2,<3
 numpy>=1.26,<3
 scikit-learn>=1.4,<2
-pytest>=8,<10
 httpx>=0.27,<1
 pytest==8.4.2
 # À ajouter à l'étape RAG : chromadb, sentence-transformers, pymupdf, fournisseur LLM
