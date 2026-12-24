@@ -1,0 +1,38 @@
+schema: '2.0'
+stages:
+  preprocessing:
+    cmd: python backend/app/ml/preprocessing.py
+    deps:
+    - path: backend/app/ml/preprocessing.py
+      hash: md5
+      md5: 97553a8cec62a59ed5fd5cfa958da09a
+      size: 6145
+    - path: data/raw/processed.cleveland.txt
+      hash: md5
+      md5: 2d91a8ff69cfd9616aa47b59d6f843db
+      size: 18461
+    outs:
+    - path: data/processed/cleveland_test.csv
+      hash: md5
+      md5: 05011b41491926d84e525dfd49f5e5d5
+      size: 3848
+    - path: data/processed/cleveland_test_transformed.csv
+      hash: md5
+      md5: cb5d9be2c2667e964a0ef95445049487
+      size: 12383
+    - path: data/processed/cleveland_train.csv
+      hash: md5
+      md5: 988ec3ccfd87f14c121b4cd9e9d7526c
+      size: 15072
+    - path: data/processed/cleveland_train_transformed.csv
+      hash: md5
+      md5: 3b10683760065796b2d175fe4e062dac
+      size: 47316
+    - path: models/preprocessor_eda.joblib
+      hash: md5
+      md5: af94b385bfacb6dfcf7684bc07b84f7b
+      size: 3974
+    - path: models/preprocessor_template.joblib
+      hash: md5
+      md5: 06cf3296a67a59878dc637d953359438
+      size: 1108

@@ -8,15 +8,17 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 .streamlit/secrets.toml
-# Données médicales / caches / modèles volumineux
-data/raw/*
-!data/raw/.gitkeep
-data/processed/*
-!data/processed/.gitkeep
-data/documents/*
-!data/documents/.gitkeep
-models/*
-!models/.gitkeep
+
+# Donnees medicales
+data/raw/*.txt
+data/processed/*.csv
+data/documents/*.pdf
+
+# Modeles
+models/*.joblib
+models/*.pkl
+
+# Caches et fichiers volumineux
 chroma_db/
 *.joblib
 *.pkl
