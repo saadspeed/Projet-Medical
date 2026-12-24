@@ -1,0 +1,13 @@
+stages:
+  preprocessing:
+    cmd: python backend/app/ml/preprocessing.py
+    deps:
+      - backend/app/ml/preprocessing.py
+      - data/raw/processed.cleveland.txt
+    outs:
+      - data/processed/cleveland_train.csv
+      - data/processed/cleveland_test.csv
+      - data/processed/cleveland_train_transformed.csv
+      - data/processed/cleveland_test_transformed.csv
+      - models/preprocessor_template.joblib
+      - models/preprocessor_eda.joblib
