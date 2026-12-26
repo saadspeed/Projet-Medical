@@ -1,11 +1,25 @@
+# Backend
 fastapi>=0.110,<1
 uvicorn[standard]>=0.29,<1
-streamlit>=1.33,<2
 pydantic>=2,<3
 requests>=2.31,<3
-pandas>=2,<3
-numpy>=1.26,<3
-scikit-learn>=1.4,<2
+
+# Frontend
+streamlit>=1.33,<2
+
+# Machine Learning
+pandas==2.3.3
+numpy==2.2.6
+scikit-learn==1.7.2
+joblib==1.6.0
+
+# MLOps
+dvc==3.67.1
+mlflow==3.18.2
+databricks-sdk==0.180.0
+
+# Tests
 httpx>=0.27,<1
 pytest==8.4.2
-# À ajouter à l'étape RAG : chromadb, sentence-transformers, pymupdf, fournisseur LLM
+
+# RAG - dependencies to be added later
