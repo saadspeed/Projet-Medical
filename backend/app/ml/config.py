@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 
 # Project root
@@ -29,5 +30,5 @@ SCORING = {
 PRIMARY_METRIC = "roc_auc"
 
 # MLflow configuration
-MLFLOW_TRACKING_URI = "databricks"
-MLFLOW_EXPERIMENT_ID = "1491106976292750"
+MLFLOW_TRACKING_URI = os.getenv("MLFLOW_TRACKING_URI", "databricks")
+MLFLOW_EXPERIMENT_ID = os.getenv("MLFLOW_EXPERIMENT_ID", "1491106976292750")
