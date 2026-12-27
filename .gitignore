@@ -20,6 +20,8 @@ models/*.pkl
 
 # Caches et fichiers volumineux
 chroma_db/
+mlflow.db
+mlruns/
 *.joblib
 *.pkl
 .DS_Store
