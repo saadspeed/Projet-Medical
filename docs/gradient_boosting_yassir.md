@@ -12,7 +12,7 @@ Classer les observations historiques du dataset Cleveland (maladie présente ou 
 - Validation croisée stratifiée à 5 folds, `shuffle=True`, graine 42, via `training.py`.
 - Le prétraitement est réajusté dans chaque fold, sans utiliser les lignes de validation.
 - Les 61 observations du Test final n'ont pas été utilisées.
-- Critère de sélection : ROC-AUC moyenne, puis rappel moyen, puis simplicité.
+- Règle de sélection de départ : ROC-AUC moyenne, puis rappel moyen, puis simplicité. Le candidat final s'en écarte pour une raison médicale (voir Analyse).
 - Paramètres fixes : `subsample=1.0`, `min_samples_split=2`, `random_state=42`.
 
 ## Plan d'essais
@@ -53,7 +53,7 @@ GB01 à GB06 forment le premier plan. GB07 à GB27 complètent la grille ; cette
 | GB27 | 200 | 0,20 | 3 | 0,8403 ± 0,0211 | 0,7728 ± 0,0286 | 0,7528 ± 0,0388 | 0,7565 ± 0,0375 | 0,7536 ± 0,0259 | 0,7858 ± 0,0535 | 27 |
 | GB20 | 200 | 0,20 | 2 | 0,8310 ± 0,0324 | 0,7310 ± 0,0605 | 0,7289 ± 0,0846 | 0,6747 ± 0,0568 | 0,6983 ± 0,0571 | 0,7778 ± 0,0933 | 36 |
 
-FN : faux négatifs, sur les 111 cas positifs. Matrice globale de GB07 : 118 TN, 13 FP, 27 FN, 84 TP.
+FN : faux négatifs, sur les 111 cas positifs. Matrice globale de GB08 : 118 TN, 13 FP, 24 FN, 87 TP.
 
 ## Analyse
 
@@ -67,7 +67,17 @@ FN : faux négatifs, sur les 111 cas positifs. Matrice globale de GB07 : 118 TN,
 
 **Trop d'apprentissage dégrade le modèle.** À profondeur 1, la ROC-AUC passe de 0,898 (50 arbres, learning rate 0,05) à 0,871 (200 arbres, learning rate 0,20).
 
-**Candidat selon la règle fixée : GB07**, avec la meilleure ROC-AUC (0,8980 ± 0,0250). GB08 est presque à égalité (0,8958 ± 0,0259) et rate moins de malades : 24 faux négatifs au lieu de 27. L'écart de ROC-AUC entre les deux n'est pas significatif au regard de la variabilité ; ce compromis est à discuter en groupe.
+**Candidat retenu : GB08** (100 arbres, learning rate 0,05, profondeur 1).
+
+| | GB07 | GB08 |
+|---|---:|---:|
+| ROC-AUC | 0,8980 ± 0,0250 | 0,8958 ± 0,0259 |
+| Rappel | 0,7561 | 0,7830 |
+| F1 | 0,8067 | 0,8234 |
+| Faux négatifs (sur 111) | 27 | 24 |
+| Faux positifs (sur 131) | 13 | 13 |
+
+La règle de départ, fondée sur la ROC-AUC moyenne, désigne GB07. L'écart avec GB08 n'est que de 0,002, soit bien moins que l'écart-type entre folds. Dans un contexte médical, un malade non détecté est l'erreur la plus grave : GB08 en rate trois de moins, sans fausse alerte supplémentaire. Ce choix a été fait après examen des résultats, et l'écart de trois cas reste faible.
 
 **Comparaison avec la régression logistique de Saad.** Sur les mêmes folds, elle obtient 0,9025 ± 0,0144 et 24 faux négatifs. Le Gradient Boosting ne fait pas mieux ici, mais l'écart est faible.
 
@@ -108,8 +118,9 @@ Chaque run contient les métriques par fold, les moyennes et écarts-types, six 
 ## Limites
 
 - 242 observations seulement : les scores varient sensiblement d'un fold à l'autre.
-- Le score de GB07 a servi à le choisir parmi 27 : il est légèrement optimiste.
-- GB07 est au bord de la grille (moins d'arbres, plus petit learning rate) : un réglage encore plus léger n'a pas été testé.
+- GB08 a été choisi parmi 27 configurations d'après ces mêmes scores : ils sont légèrement optimistes.
+- GB08 rate encore 24 malades sur 111 (environ 22 %) : il ne peut pas servir au diagnostic.
+- GB08 utilise le plus petit learning rate de la grille : des valeurs inférieures n'ont pas été testées.
 - Le nombre d'essais diffère entre membres (27 ici, 28 pour KNN). Tester plus de configurations augmente les chances d'un bon score dû au hasard ; à garder en tête pour la comparaison finale.
 - Le choix du modèle final revient au groupe.
 
@@ -117,7 +128,7 @@ Chaque run contient les métriques par fold, les moyennes et écarts-types, six 
 
 ```powershell
 python -m backend.app.ml.algorithms.gradient_boosting --list
-python -m backend.app.ml.algorithms.gradient_boosting --config GB07
+python -m backend.app.ml.algorithms.gradient_boosting --config GB08
 python -m backend.app.ml.algorithms.gradient_boosting --all
 python -m pytest tests/test_gradient_boosting.py
 ```
