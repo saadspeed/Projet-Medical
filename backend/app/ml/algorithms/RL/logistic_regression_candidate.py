@@ -1,8 +1,8 @@
-from sklearn.linear_model import LogisticRegression
+﻿from sklearn.linear_model import LogisticRegression
 
 from backend.app.ml.config import RANDOM_STATE
 from backend.app.ml.training import train_model
-from backend.app.ml.algorithms.threshold_classifier import (
+from backend.app.ml.algorithms.RL.threshold_classifier import (
     ThresholdClassifier,
 )
 
