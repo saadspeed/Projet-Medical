@@ -1,0 +1,5 @@
+outs:
+- md5: 4c660c2e2aa6a3e7d27a844da420497d
+  size: 5470
+  hash: md5
+  path: cardio_model_final.joblib
