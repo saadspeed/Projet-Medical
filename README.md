@@ -36,3 +36,73 @@ Les endpoints RAG et ML sont **des squelettes** : aucune vraie prédiction médi
 Saad : chef de projet, architecture et IA. Aymane : IA et données. Les autres tâches : backend, frontend, RAG/intégration et tests, à affecter avec le groupe.
 
 Voir `docs/architecture.md`, `docs/use_cases.md`, `docs/classes.md`, `docs/sequence.md`.
+
+## Phase 3 - Machine Learning (terminee)
+
+### Protocole experimental
+
+- Dataset : UCI Heart Disease (Cleveland).
+- Entrainement : 242 observations.
+- Test independant : 61 observations.
+- Validation croisee stratifiee : 5 folds.
+- Random state : 42.
+- Metrique principale : ROC-AUC.
+- Preprocessing integre au pipeline.
+
+### Comparaison des modeles
+
+| Membre | Modele | Accuracy | Recall | F1 | ROC-AUC |
+|---|---|---|---|---|---|
+| Saad | Logistic Regression | 0.8553 | 0.8462 | 0.8439 | 0.9070 |
+| Aymane | Random Forest | 0.8261 | 0.7735 | 0.8012 | 0.9048 |
+| Reda | SVM | 0.8304 | 0.7375 | 0.7962 | 0.9047 |
+| Bilal | KNN | 0.8264 | 0.7830 | 0.8029 | 0.8996 |
+| Yassir | Gradient Boosting | 0.8469 | 0.7830 | 0.8234 | 0.8958 |
+
+### Modele selectionne
+
+Logistic Regression :
+- C : 1.0
+- Penalty : L1
+- Solver : liblinear
+- Max iterations : 1000
+- Threshold : 0.45
+
+Selection basee sur le ROC-AUC, le Recall,
+le F1-score et la stabilite en validation croisee.
+
+### Resultats du Test final
+
+| Metrique | Valeur |
+|---|---|
+| Accuracy | 85.25% |
+| Precision | 80.65% |
+| Recall | 89.29% |
+| F1-score | 84.75% |
+| ROC-AUC | 95.89% |
+| Specificity | 81.82% |
+
+Matrice de confusion : TN=27, FP=6, FN=3, TP=25.
+
+### Tracabilite et reproductibilite
+
+- MLflow Experiment : 1491106976292750
+- Run ID : d484fc8cd96e42ff9b1d32dde95e765c
+- Model URI : models:/m-bc083c0c631b4e26a2cf1c48cb5bb11a
+- Modele local : models/cardio_model_final.joblib
+- Versionnement : Git, DVC local et Databricks MLflow.
+- Export local verifie sur le Test independant.
+
+### Limites
+
+- Taille reduite du dataset.
+- Validation clinique non realisee.
+- Difference des hashes preprocessing et DVC pour le SVM.
+- Aucun stockage distant DVC configure.
+- Le modele ne constitue pas un diagnostic medical.
+
+### Prochaine phase
+
+Integration FastAPI, developpement du RAG medical,
+integration des services et tests.
+
