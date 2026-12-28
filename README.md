@@ -106,3 +106,39 @@ Matrice de confusion : TN=27, FP=6, FN=3, TP=25.
 Integration FastAPI, developpement du RAG medical,
 integration des services et tests.
 
+
+## Phase 4.1 - FastAPI and ML integration
+
+- Final Logistic Regression model integrated.
+- Pydantic validation of 13 input features.
+- API key authentication using X-API-Key.
+- HTTP error handling: 401, 422, 500 and 503.
+- Swagger documentation.
+- Automated testing: 14/14 tests passed.
+
+### API endpoints
+
+| Method | Endpoint | Authentication |
+|--------|----------|----------------|
+| GET | /health | Public |
+| POST | /ml/predict | API Key |
+| GET | /ml/metrics | API Key |
+| POST | /chat/ask | RAG pending |
+
+### Run the API (PowerShell)
+
+Generate a local API key:
+
+    $env:CARDIO_API_KEY = (python -c "import secrets; print(secrets.token_hex(32))")
+
+Start the server:
+
+    python -m uvicorn backend.app.main:app --reload --port 8002
+
+Swagger: http://127.0.0.1:8002/docs
+
+### Run tests
+
+    python -m pytest tests/test_ml_api.py -v
+
+Academic prototype only. Not a medical device.
