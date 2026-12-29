@@ -1,0 +1,69 @@
+name: cardioai
+
+services:
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+
+    image: cardioai-backend:0.3.0
+
+    environment:
+      CARDIO_API_KEY: "${CARDIO_API_KEY:?CARDIO_API_KEY is required}"
+      OLLAMA_URL: "http://host.docker.internal:11434"
+      CHROMA_PATH: "/app/chroma_db"
+      HF_HOME: "/app/hf_cache"
+      HF_HUB_OFFLINE: "1"
+
+    volumes:
+      - ./models:/app/models:ro
+      - ./data/documents:/app/data/documents:ro
+      - cardio_chroma:/app/chroma_db
+      - cardio_hf_cache:/app/hf_cache
+
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+    expose:
+      - "8003"
+
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8003/health', timeout=5)"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+
+    image: cardioai-frontend:0.3.0
+
+    environment:
+      CARDIO_API_KEY: "${CARDIO_API_KEY:?CARDIO_API_KEY is required}"
+      BACKEND_URL: "http://backend:8003"
+      HOST: "0.0.0.0"
+      PORT: "4173"
+      PROXY_TIMEOUT_MS: "180000"
+
+    ports:
+      - "127.0.0.1:4173:4173"
+
+    depends_on:
+      backend:
+        condition: service_healthy
+
+    restart: unless-stopped
+
+volumes:
+  cardio_chroma:
+  cardio_hf_cache:

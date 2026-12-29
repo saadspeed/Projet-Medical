@@ -1,4 +1,4 @@
-﻿# CardioAI - Groupe 3
+# CardioAI - Groupe 3
 
 Assistant intelligent d'information et d'analyse cardiovasculaire
 base sur le RAG et le Machine Learning.
@@ -25,7 +25,7 @@ objectifs initiaux mais ne sont pas encore exposes par l'API.
 
 Utilisateur
     |
-Interface Streamlit (phase 5)
+Interface Web React / TypeScript (phase 5, proxy serveur)
     |
 API REST FastAPI
     |
@@ -47,9 +47,10 @@ API REST FastAPI
 ## 3. Technologies
 
 - Python
+- React, TypeScript, Vite, Tailwind CSS
+- Recharts, Lucide React, React Router
 - FastAPI
 - Pydantic
-- Streamlit (interface prevue)
 - Scikit-learn
 - Pandas et NumPy
 - PyMuPDF
@@ -442,8 +443,55 @@ Documentation de conception :
 - Phase 3 : Machine Learning et MLOps.
 - Phase 4.1 : integration FastAPI et ML.
 - Phase 4.2 : implementation et evaluation fonctionnelle RAG.
-- Phase 5 : interface Streamlit a realiser.
+- Phase 5 : interface web React / TypeScript (realisee).
 - Phase 6 : packaging, Docker et livraison a realiser.
+
+## 12.1 Interface Web (Phase 5)
+
+L'interface web est developpee dans `frontend/` avec React, TypeScript,
+Vite et Tailwind CSS.
+
+### Architecture de securite (Proxy API)
+
+Le navigateur n'a jamais acces a `CARDIO_API_KEY`.
+Toutes les requetes frontend ciblent `/api/*` :
+
+- En developpement (`npm run dev`), le serveur Vite proxyfie uniquement
+  `/api/health`, `/api/ml/predict`, `/api/ml/metrics` et `/api/chat/ask`
+  vers `BACKEND_URL` (defaut `http://127.0.0.1:8003`) en injectant
+  `X-API-Key` cote serveur.
+- En production (`npm run build` puis `npm run start`), le serveur Node
+  `frontend/server/server.mjs` sert `frontend/dist/` et assure le meme
+  proxy securise (pret pour Docker en Phase 6).
+
+### Demarrage du frontend (Windows PowerShell)
+
+Configurer une cle locale partagee dans `.env` a la racine du projet
+(ce fichier est ignore par Git et lu automatiquement par FastAPI, le proxy
+Vite et le serveur Node `frontend/server/server.mjs`) :
+
+    Copy-Item .env.example .env
+    # Puis renseigner CARDIO_API_KEY=<cle_hex> dans .env
+
+Dans un premier terminal, demarrer le backend FastAPI :
+
+    .\.venv\Scripts\Activate.ps1
+    python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8003
+
+Dans un second terminal, demarrer le frontend React :
+
+    cd frontend
+    npm.cmd install
+    npm.cmd run dev
+
+L'interface est accessible sur `http://127.0.0.1:5173`.
+
+Tests et compilation de production :
+
+    cd frontend
+    npm.cmd test
+    npm.cmd run build
+    npm.cmd run start
 
 ## 13. Avertissement
 
