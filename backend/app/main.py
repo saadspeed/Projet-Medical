@@ -1,4 +1,8 @@
-﻿from fastapi import FastAPI
+from pathlib import Path
+from dotenv import load_dotenv
+from fastapi import FastAPI
+
+load_dotenv(Path(__file__).resolve().parents[2] / ".env", override=False)
 
 from backend.app.api.ml_routes import (
     router as ml_router

@@ -3,9 +3,7 @@ fastapi>=0.110,<1
 uvicorn[standard]>=0.29,<1
 pydantic>=2,<3
 requests>=2.31,<3
-
-# Frontend
-streamlit>=1.33,<2
+python-dotenv==1.2.4
 
 # Machine Learning
 pandas==2.3.3
