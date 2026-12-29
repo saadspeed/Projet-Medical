@@ -1,47 +1,128 @@
-# CardioAI — Groupe 3
+﻿# CardioAI - Groupe 3
 
-**Assistant intelligent d'information et d'analyse cardiovasculaire basé sur le RAG et le Machine Learning.**
+Assistant intelligent d'information et d'analyse cardiovasculaire
+base sur le RAG et le Machine Learning.
 
-## Objectif
-Prototype académique comprenant :
-- **Module RAG (prioritaire)** : questions-réponses documentées, recherche sémantique, résumé et classification des documents médicaux, citations traçables.
-- **Module ML (extension soumise à validation)** : classification expérimentale d'observations du dataset UCI Heart Disease (Cleveland), sans diagnostic médical.
+## 1. Objectif
 
-⚠️ **Usage éducatif uniquement**. Ne pas saisir de données personnelles de santé ou utiliser les résultats pour une décision médicale.
+CardioAI est un prototype academique comprenant deux modules :
 
-## Architecture
-Streamlit (`frontend/`) → API FastAPI (`backend/app/`) → service RAG (documents autorisés + embeddings + ChromaDB + LLM) / service ML (prétraitement + classifieur sauvegardé).
+- RAG (module prioritaire) : recherche documentaire semantique,
+  questions-reponses et citations tracables.
+- Machine Learning : classification experimentale des observations
+  du dataset UCI Heart Disease (Cleveland).
 
-## Démarrage rapide (Python 3.11+)
-```bash
-python -m venv .venv
-# Windows PowerShell : .venv\Scripts\Activate.ps1
-# macOS/Linux : source .venv/bin/activate
-pip install -r requirements.txt
-uvicorn backend.app.main:app --reload
-# Dans un autre terminal :
-streamlit run frontend/app.py
-```
-API : http://127.0.0.1:8000/docs
+Usage educatif uniquement.
 
-Les endpoints RAG et ML sont **des squelettes** : aucune vraie prédiction médicale ni réponse RAG n'est encore intégrée.
+CardioAI ne constitue pas un dispositif medical.
+Ne pas saisir de donnees personnelles de sante.
+Ne pas utiliser ses resultats pour prendre une decision medicale.
 
-## Plan de travail
-1. Conception et dépôt GitHub, rôles, UML.
-2. Sélection des sources médicales publiques et préparation UCI Cleveland.
-3. Implémentation RAG et entraînement/évaluation ML.
-4. FastAPI, Streamlit, tests, Docker et rapport.
+Le resume et la classification documentaire font partie des
+objectifs initiaux mais ne sont pas encore exposes par l'API.
 
-## Répartition à valider par l'équipe
-Saad : chef de projet, architecture et IA. Aymane : IA et données. Les autres tâches : backend, frontend, RAG/intégration et tests, à affecter avec le groupe.
+## 2. Architecture
 
-Voir `docs/architecture.md`, `docs/use_cases.md`, `docs/classes.md`, `docs/sequence.md`.
+Utilisateur
+    |
+Interface Streamlit (phase 5)
+    |
+API REST FastAPI
+    |
+    +-- Service Machine Learning
+    |   +-- Validation Pydantic
+    |   +-- Preprocessing
+    |   +-- Logistic Regression
+    |   +-- Prediction experimentale
+    |
+    +-- Service RAG
+        +-- Embeddings MiniLM
+        +-- ChromaDB
+        +-- BGE Reranker
+        +-- Prompt Engineering
+        +-- Ollama / Qwen2.5
+        +-- Validation des citations
+        +-- Reponse documentee
 
-## Phase 3 - Machine Learning (terminee)
+## 3. Technologies
+
+- Python
+- FastAPI
+- Pydantic
+- Streamlit (interface prevue)
+- Scikit-learn
+- Pandas et NumPy
+- PyMuPDF
+- Sentence Transformers
+- ChromaDB
+- PyTorch
+- Transformers
+- Ollama
+- Qwen2.5:7b
+- MLflow et Databricks
+- DVC
+- Git et GitHub
+- Pytest
+
+## 4. Installation
+
+Environnement de developpement valide : Python 3.10.
+
+### Windows PowerShell
+
+    python -m venv .venv
+    .\.venv\Scripts\Activate.ps1
+    python -m pip install --upgrade pip
+    python -m pip install -r requirements.txt
+    python -m pip check
+
+### Prerequis RAG
+
+Installer Ollama depuis :
+
+https://ollama.com/
+
+Telecharger le modele generatif :
+
+    ollama pull qwen2.5:7b
+
+Telecharger les modeles d'embeddings et de reranking :
+
+    python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2', device='cpu')"
+
+    python -c "from sentence_transformers import CrossEncoder; CrossEncoder('BAAI/bge-reranker-v2-m3', device='cpu')"
+
+Ces telechargements necessitent une connexion Internet.
+Les modeles sont ensuite utilises localement.
+
+### Ressources locales
+
+Les documents PDF autorises doivent etre disponibles dans :
+
+    data/documents/
+
+Le modele ML final doit etre disponible dans :
+
+    models/cardio_model_final.joblib
+
+Les PDF, les poids des modeles et la base vectorielle
+ne sont pas directement stockes dans Git.
+
+Le stockage DVC est local. La restauration sur une autre
+machine necessite les artefacts correspondants.
+
+### Indexation documentaire
+
+    python -m backend.app.rag.ingestion
+
+Cette commande construit la base vectorielle locale.
+
+## 5. Phase 3 - Machine Learning
 
 ### Protocole experimental
 
 - Dataset : UCI Heart Disease (Cleveland).
+- Nombre total d'observations : 303.
 - Entrainement : 242 observations.
 - Test independant : 61 observations.
 - Validation croisee stratifiee : 5 folds.
@@ -62,6 +143,7 @@ Voir `docs/architecture.md`, `docs/use_cases.md`, `docs/classes.md`, `docs/seque
 ### Modele selectionne
 
 Logistic Regression :
+
 - C : 1.0
 - Penalty : L1
 - Solver : liblinear
@@ -71,7 +153,7 @@ Logistic Regression :
 Selection basee sur le ROC-AUC, le Recall,
 le F1-score et la stabilite en validation croisee.
 
-### Resultats du Test final
+### Resultats du test independant
 
 | Metrique | Valeur |
 |---|---|
@@ -82,7 +164,10 @@ le F1-score et la stabilite en validation croisee.
 | ROC-AUC | 95.89% |
 | Specificity | 81.82% |
 
-Matrice de confusion : TN=27, FP=6, FN=3, TP=25.
+Matrice de confusion :
+
+    TN=27, FP=6
+    FN=3, TP=25
 
 ### Tracabilite et reproductibilite
 
@@ -91,54 +176,277 @@ Matrice de confusion : TN=27, FP=6, FN=3, TP=25.
 - Model URI : models:/m-bc083c0c631b4e26a2cf1c48cb5bb11a
 - Modele local : models/cardio_model_final.joblib
 - Versionnement : Git, DVC local et Databricks MLflow.
-- Export local verifie sur le Test independant.
+- Export local verifie sur le test independant.
 
-### Limites
+### Limites du ML
 
 - Taille reduite du dataset.
-- Validation clinique non realisee.
+- Absence de validation clinique.
 - Difference des hashes preprocessing et DVC pour le SVM.
 - Aucun stockage distant DVC configure.
-- Le modele ne constitue pas un diagnostic medical.
+- La prediction ne constitue pas un diagnostic medical.
 
-### Prochaine phase
+## 6. Phase 4.1 - API Machine Learning
 
-Integration FastAPI, developpement du RAG medical,
-integration des services et tests.
+- Integration du modele Logistic Regression final.
+- Validation Pydantic des 13 variables.
+- Authentification par API Key.
+- Gestion des erreurs HTTP.
+- Documentation Swagger.
+- Tests automatises.
 
+## 7. Phase 4.2 - RAG
 
-## Phase 4.1 - FastAPI and ML integration
+### Corpus documentaire
 
-- Final Logistic Regression model integrated.
-- Pydantic validation of 13 input features.
-- API key authentication using X-API-Key.
-- HTTP error handling: 401, 422, 500 and 503.
-- Swagger documentation.
-- Automated testing: 14/14 tests passed.
+| Document | Pages |
+|---|---:|
+| healthyheart_fs.pdf | 2 |
+| HeartAttacks&Stroke.pdf | 48 |
+| Prevention of CVD.pdf | 93 |
+| Take_Action_For_Your_Heart_Get_Started_Factsheet (2).pdf | 2 |
+| Total | 145 |
 
-### API endpoints
+### Configuration du RAG
 
-| Method | Endpoint | Authentication |
-|--------|----------|----------------|
-| GET | /health | Public |
+| Parametre | Valeur |
+|---|---|
+| Documents PDF | 4 |
+| Pages | 145 |
+| Chunks indexes | 1156 |
+| Embedding | paraphrase-multilingual-MiniLM-L12-v2 |
+| Dimension | 384 |
+| Chunk size | 100 tokens |
+| Chunk overlap | 20 tokens |
+| Base vectorielle | ChromaDB |
+| Distance | Cosine |
+| Candidats retrieval | 50 |
+| Top K | 5 |
+| Reranker | BAAI/bge-reranker-v2-m3 |
+| LLM | Qwen2.5:7b |
+| Execution LLM | Ollama local |
+| Temperature LLM | 0.0 |
+| Contexte LLM | 4096 tokens |
+| Maximum affirmations | 5 |
+
+### Pipeline RAG
+
+1. Extraction du texte des documents PDF.
+2. Nettoyage et decoupage en chunks.
+3. Generation des embeddings.
+4. Indexation dans ChromaDB.
+5. Recherche semantique.
+6. Reranking des passages.
+7. Filtrage bibliographique heuristique.
+8. Construction du contexte et du prompt.
+9. Generation JSON structuree.
+10. Validation programmatique des references.
+11. Construction des citations.
+12. Retour de la reponse via FastAPI.
+
+### Protections implementees
+
+- Refus en cas de contexte documentaire insuffisant.
+- Validation des numeros de references.
+- Gestion des citations groupees.
+- Suppression des references dupliquees.
+- Filtrage bibliographique heuristique.
+- Instructions interdisant les prescriptions personnalisees.
+- Detection heuristique de certaines questions urgentes.
+- Avertissement medical dans les reponses.
+- Authentification de l'endpoint RAG.
+
+### Evaluation fonctionnelle
+
+La derniere evaluation ciblee a produit trois reponses
+documentees sur trois questions.
+
+| Question | Temps | Observation |
+|---|---:|---|
+| Facteurs de risque | 22.919 s | Sources presentes, reponse en anglais |
+| Symptomes de crise cardiaque | 14.493 s | Confusion partielle entre pathologies |
+| Prevention cardiovasculaire | 14.296 s | Sources presentes, reponse en anglais |
+
+Temps moyen : 17.236 secondes.
+
+Les evaluations precedentes ont egalement montre :
+
+- Refus correct d'une question automobile.
+- Refus d'une demande de prescription personnalisee.
+- Generation d'une reponse en anglais.
+- Message de securite immediat pour un exemple de douleur thoracique.
+
+Ces observations constituent une evaluation fonctionnelle
+exploratoire et non une validation clinique.
+
+### Limites du RAG
+
+- Corpus documentaire limite.
+- Certaines sources sont anciennes.
+- Extraction PDF et filtrage bibliographique imparfaits.
+- Respect non systematique de la langue de la question.
+- Confusion possible entre pathologies cardiovasculaires.
+- Affirmations parfois insuffisamment soutenues par les sources.
+- La validation des references ne garantit pas leur pertinence.
+- Detection des urgences non exhaustive.
+- Latence variable selon le materiel et les modeles.
+- Absence de validation clinique.
+
+Le champ supported indique une reponse acceptee par
+les controles documentaires du pipeline, et non une
+garantie de veracite medicale.
+
+## 8. API REST
+
+Version : 0.3.0.
+
+| Methode | Endpoint | Authentification |
+|---|---|---|
+| GET | /health | Publique |
 | POST | /ml/predict | API Key |
 | GET | /ml/metrics | API Key |
-| POST | /chat/ask | RAG pending |
+| POST | /chat/ask | API Key |
 
-### Run the API (PowerShell)
+### Demarrage de l'API
 
-Generate a local API key:
+Generer une cle locale dans PowerShell :
 
     $env:CARDIO_API_KEY = (python -c "import secrets; print(secrets.token_hex(32))")
 
-Start the server:
+Demarrer Ollama si le service n'est pas actif :
 
-    python -m uvicorn backend.app.main:app --reload --port 8002
+    ollama serve
 
-Swagger: http://127.0.0.1:8002/docs
+Dans le terminal contenant la variable CARDIO_API_KEY :
 
-### Run tests
+    python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8003
 
-    python -m pytest tests/test_ml_api.py -v
+Swagger :
 
-Academic prototype only. Not a medical device.
+http://127.0.0.1:8003/docs
+
+OpenAPI :
+
+http://127.0.0.1:8003/openapi.json
+
+Health Check :
+
+http://127.0.0.1:8003/health
+
+### Authentification
+
+Les endpoints proteges necessitent l'en-tete :
+
+    X-API-Key: <local-api-key>
+
+Ne jamais publier une cle reelle dans GitHub.
+
+### Exemple RAG
+
+POST /chat/ask
+
+    {
+        "question": "Comment prevenir les maladies cardiovasculaires ?"
+    }
+
+La reponse contient :
+
+- question
+- answer
+- supported
+- sources
+- model_name
+- response_time
+- disclaimer
+
+Chaque source contient son nom de fichier, son numero
+de page PDF, son extrait et ses scores de recherche.
+
+### Codes HTTP
+
+| Code | Signification |
+|---|---|
+| 200 | Requete traitee |
+| 401 | Cle API absente ou invalide |
+| 422 | Donnees invalides |
+| 500 | Erreur interne |
+| 503 | Service ou modele indisponible |
+
+## 9. Tests automatises
+
+Executer :
+
+    python -m pytest tests/ -q
+
+Dernier resultat observe :
+
+    63 passed, 1 warning in 14.53s
+
+| Categorie | Tests reussis |
+|---|---:|
+| Machine Learning API | 14 |
+| Pipeline RAG et LLM | 20 |
+| API RAG | 14 |
+| Fiabilite RAG | 14 |
+| Health Check | 1 |
+| Total | 63 |
+
+Les tests utilisent notamment des mocks pour verifier
+la logique applicative sans charger les modeles.
+
+Les tests automatises ne garantissent pas la fiabilite
+medicale des reponses generees.
+
+## 10. Organisation du projet
+
+    Cardio/
+    |-- backend/
+    |   |-- app/
+    |       |-- api/
+    |       |-- ml/
+    |       |-- rag/
+    |       |-- schemas/
+    |       |-- main.py
+    |-- frontend/
+    |-- data/
+    |-- models/
+    |-- docs/
+    |-- tests/
+    |-- requirements.txt
+    |-- .env.example
+    |-- README.md
+
+## 11. Equipe
+
+Groupe 3 :
+
+- Saad : chef de projet, architecture et IA.
+- Aymane : IA et donnees.
+- Reda : modele SVM.
+- Bilal : modele KNN.
+- Yassir : modele Gradient Boosting.
+
+Les autres responsabilites sont a valider par l'equipe.
+
+Documentation de conception :
+
+- docs/architecture.md
+- docs/use_cases.md
+- docs/classes.md
+- docs/sequence.md
+
+## 12. Avancement
+
+- Phase 1 : conception et initialisation.
+- Phase 2 : preparation des donnees.
+- Phase 3 : Machine Learning et MLOps.
+- Phase 4.1 : integration FastAPI et ML.
+- Phase 4.2 : implementation et evaluation fonctionnelle RAG.
+- Phase 5 : interface Streamlit a realiser.
+- Phase 6 : packaging, Docker et livraison a realiser.
+
+## 13. Avertissement
+
+CardioAI est exclusivement un prototype academique.
+Il ne remplace ni un medecin ni un professionnel de sante.
+Aucune utilisation clinique n'est autorisee.
