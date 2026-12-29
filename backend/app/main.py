@@ -1,34 +1,33 @@
-from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel, Field
+﻿from fastapi import FastAPI
 
-from backend.app.api.ml_routes import router as ml_router
+from backend.app.api.ml_routes import (
+    router as ml_router
+)
+
+from backend.app.api.rag_routes import (
+    router as rag_router
+)
 
 
 app = FastAPI(
     title="CardioAI API",
-    version="0.2.0",
-    description="Prototype académique — pas un dispositif médical"
+    version="0.3.0",
+    description=(
+        "Prototype academique cardiovasculaire "
+        "combinant Machine Learning et RAG. "
+        "Ce systeme n'est pas un dispositif medical."
+    )
 )
 
 
 app.include_router(ml_router)
+app.include_router(rag_router)
 
 
-class Question(BaseModel):
-    question: str = Field(min_length=3, max_length=1000)
-
-
-@app.get("/health", tags=["System"])
+@app.get("/health", tags=["Health"])
 def health():
+
     return {
         "status": "ok",
         "project": "CardioAI"
     }
-
-
-@app.post("/chat/ask", tags=["RAG"])
-def ask(payload: Question):
-    raise HTTPException(
-        status_code=501,
-        detail="Pipeline RAG non encore implémenté"
-    )
