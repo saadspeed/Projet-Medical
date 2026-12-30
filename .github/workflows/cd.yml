@@ -1,0 +1,172 @@
+name: CardioAI - Continuous Delivery
+
+on:
+  workflow_run:
+    workflows:
+      - CardioAI - Continuous Integration
+    types:
+      - completed
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  docker:
+    name: Docker Build, Test and Publish
+
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main'
+
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    permissions:
+      contents: read
+      packages: write
+
+    env:
+      CARDIO_API_KEY: cardio-cd-test-key
+      IMAGE_PREFIX: ghcr.io/saadspeed/projet-medical
+
+    steps:
+      - name: Checkout validated commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+
+      - name: Free disk space
+        run: |
+          df -h
+          sudo rm -rf /usr/share/dotnet
+          sudo rm -rf /usr/local/lib/android
+          sudo rm -rf /opt/ghc
+          df -h
+
+      - name: Restore validated ML model
+        env:
+          CARDIO_MODEL_BASE64: ${{ secrets.CARDIO_MODEL_BASE64 }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import base64
+          import hashlib
+          from pathlib import Path
+
+          encoded = os.environ.get("CARDIO_MODEL_BASE64", "")
+
+          if not encoded:
+              raise RuntimeError("Missing model secret")
+
+          content = base64.b64decode(encoded, validate=True)
+
+          expected_hash = "4c660c2e2aa6a3e7d27a844da420497d"
+
+          if hashlib.md5(content).hexdigest() != expected_hash:
+              raise RuntimeError("Invalid model hash")
+
+          path = Path("models/cardio_model_final.joblib")
+          path.parent.mkdir(parents=True, exist_ok=True)
+          path.write_bytes(content)
+
+          print("Validated model restored successfully")
+          PY
+
+      - name: Validate Docker Compose
+        run: docker compose config --quiet
+
+      - name: Build Docker images
+        run: docker compose build
+
+      - name: Start containers
+        run: |
+          docker compose up -d --wait --wait-timeout 180
+          docker compose ps
+
+      - name: Smoke test frontend and backend
+        run: |
+          curl --fail --silent --show-error \
+            --retry 10 --retry-all-errors --retry-delay 3 \
+            http://127.0.0.1:4173/ > /dev/null
+
+          curl --fail --silent --show-error \
+            http://127.0.0.1:4173/api/health
+
+          curl --fail --silent --show-error \
+            http://127.0.0.1:4173/api/ml/metrics
+
+      - name: Smoke test ML prediction
+        run: |
+          python3 - <<'PY'
+          import json
+          import math
+          import urllib.request
+
+          patient = {
+              "age": 48,
+              "sex": 1,
+              "cp": 4,
+              "trestbps": 124,
+              "chol": 274,
+              "fbs": 0,
+              "restecg": 2,
+              "thalach": 166,
+              "exang": 0,
+              "oldpeak": 0.5,
+              "slope": 2,
+              "ca": 0,
+              "thal": 7
+          }
+
+          request = urllib.request.Request(
+              "http://127.0.0.1:4173/api/ml/predict",
+              data=json.dumps(patient).encode(),
+              headers={"Content-Type": "application/json"},
+              method="POST"
+          )
+
+          with urllib.request.urlopen(request, timeout=60) as response:
+              result = json.load(response)
+
+          assert result["prediction"] == 1
+          assert result["threshold"] == 0.45
+          assert math.isclose(
+              result["probability"],
+              0.7660521192115443,
+              rel_tol=1e-6
+          )
+
+          print("ML prediction smoke test passed")
+          PY
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Tag and publish Docker images
+        env:
+          COMMIT_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          docker tag cardioai-backend:0.3.0 \
+            "$IMAGE_PREFIX/backend:$COMMIT_SHA"
+
+          docker tag cardioai-frontend:0.3.0 \
+            "$IMAGE_PREFIX/frontend:$COMMIT_SHA"
+
+          docker push "$IMAGE_PREFIX/backend:$COMMIT_SHA"
+          docker push "$IMAGE_PREFIX/frontend:$COMMIT_SHA"
+
+      - name: Show container logs on failure
+        if: failure()
+        run: docker compose logs --no-color
+
+      - name: Stop containers
+        if: always()
+        run: docker compose down
